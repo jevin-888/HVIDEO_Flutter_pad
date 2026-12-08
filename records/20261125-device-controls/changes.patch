@@ -1,0 +1,541 @@
+--- pubspec.yaml.before
++++ pubspec.yaml
+@@ -1,7 +1,7 @@
+ name: padcontrol
+ description: HVIDEO Android tablet control client for the 8081 API.
+ publish_to: none
+-version: 1.0.7+8
++version: 1.0.8+9
+ 
+ environment:
+   sdk: "3.12.2"
+--- test\connection_recovery_test.dart.before
++++ test\connection_recovery_test.dart
+@@ -103,33 +103,46 @@
+ }
+ 
+ void main() {
+-  testWidgets('player address appears once in portrait and landscape', (
+-    tester,
+-  ) async {
+-    tester.view.devicePixelRatio = 1;
+-    addTearDown(tester.view.resetDevicePixelRatio);
+-    addTearDown(tester.view.resetPhysicalSize);
+-    final fixture = PlayerFixture();
+-    final connection = fixture.connection();
+-    await tester.pumpWidget(
+-      MaterialApp(
+-        home: AppShell(
+-          config: connection.config,
+-          connection: connection,
+-          onConfigChanged: (_) async {},
+-        ),
+-      ),
+-    );
+-    await flush(tester);
+-    for (final size in [const Size(1200, 800), const Size(800, 1200)]) {
+-      tester.view.physicalSize = size;
+-      await flush(tester);
+-      expect(find.textContaining(connection.config.serverIp), findsOneWidget);
+-      expect(find.byKey(const Key('player-address')), findsOneWidget);
+-      expect(tester.takeException(), isNull);
+-    }
+-    await tester.pumpWidget(const SizedBox());
+-  });
++  testWidgets(
++    'online chrome stays hidden and logo opens settings in both orientations',
++    (tester) async {
++      tester.view.devicePixelRatio = 1;
++      addTearDown(tester.view.resetDevicePixelRatio);
++      addTearDown(tester.view.resetPhysicalSize);
++      final fixture = PlayerFixture();
++      final connection = fixture.connection();
++      await tester.pumpWidget(
++        MaterialApp(
++          home: AppShell(
++            config: connection.config,
++            connection: connection,
++            onConfigChanged: (_) async {},
++          ),
++        ),
++      );
++      await flush(tester);
++      for (final size in [const Size(1200, 800), const Size(800, 1200)]) {
++        tester.view.physicalSize = size;
++        await flush(tester);
++        expect(find.textContaining(connection.config.serverIp), findsNothing);
++        expect(find.text('播放器已连接'), findsNothing);
++        expect(find.text('重新连接'), findsNothing);
++        expect(find.byIcon(Icons.settings_outlined), findsNothing);
++        for (var i = 0; i < 4; i++) {
++          await tester.tap(find.byKey(const Key('hidden-settings-trigger')));
++          await tester.pump(const Duration(milliseconds: 100));
++        }
++        expect(find.byKey(const Key('save-config-button')), findsNothing);
++        await tester.tap(find.byKey(const Key('hidden-settings-trigger')));
++        await tester.pumpAndSettle();
++        expect(find.byKey(const Key('save-config-button')), findsOneWidget);
++        await tester.pageBack();
++        await tester.pumpAndSettle();
++        expect(tester.takeException(), isNull);
++      }
++      await tester.pumpWidget(const SizedBox());
++    },
++  );
+ 
+   testWidgets(
+     'refused mobile port shows a specific reason without repeating the address',
+@@ -423,7 +436,7 @@
+   });
+ 
+   testWidgets(
+-    'shell reconnect button reloads all control data with the same address',
++    'offline reconnect and hidden settings reload all control data with the same address',
+     (tester) async {
+       final fixture = PlayerFixture();
+       final connection = fixture.connection();
+@@ -441,6 +454,11 @@
+           .where((r) => r.path == '/playlists')
+           .length;
+       expect(before, 1);
++      fixture.available = false;
++      await tester.pump(const Duration(seconds: 5));
++      await flush(tester);
++      expect(find.text('重新连接'), findsOneWidget);
++      fixture.available = true;
+       await tester.tap(find.text('重新连接'));
+       await flush(tester);
+       expect(connection.revision, 2);
+@@ -452,7 +470,11 @@
+             .length,
+         2,
+       );
+-      await tester.tap(find.byTooltip('连接设置'));
++      expect(find.text('重新连接'), findsNothing);
++      for (var i = 0; i < 5; i++) {
++        await tester.tap(find.byKey(const Key('hidden-settings-trigger')));
++        await tester.pump(const Duration(milliseconds: 100));
++      }
+       await tester.pumpAndSettle();
+       await tester.ensureVisible(find.byKey(const Key('save-config-button')));
+       await tester.tap(find.byKey(const Key('save-config-button')));
+--- lib\data\models.dart.before
++++ lib\data\models.dart
+@@ -279,27 +279,31 @@
+   const ControlConfig({
+     required this.hvac,
+     required this.lighting,
+-    required this.projector,
++    required this.devices,
+   });
+ 
+   final ControlRegionConfig hvac;
+   final ControlRegionConfig lighting;
+-  final ControlRegionConfig projector;
+-
+-  factory ControlConfig.fromJson(Map<String, dynamic> json) => ControlConfig(
+-    hvac: ControlRegionConfig.fromJson(
+-      Map<String, dynamic>.from(json['hvac'] as Map? ?? const {}),
+-      '空调',
+-    ),
+-    lighting: ControlRegionConfig.fromJson(
+-      Map<String, dynamic>.from(json['lighting'] as Map? ?? const {}),
+-      '灯光',
+-    ),
+-    projector: ControlRegionConfig.fromJson(
+-      Map<String, dynamic>.from(json['projector'] as Map? ?? const {}),
+-      '投影',
+-    ),
+-  );
++  final ControlRegionConfig devices;
++
++  factory ControlConfig.fromJson(Map<String, dynamic> json) {
++    // The wire key stays projector so existing button bindings keep working.
++    final devices = Map<String, dynamic>.from(
++      json['projector'] as Map? ?? const {},
++    );
++    if (devices['title'] == '投影') devices['title'] = '设备';
++    return ControlConfig(
++      hvac: ControlRegionConfig.fromJson(
++        Map<String, dynamic>.from(json['hvac'] as Map? ?? const {}),
++        '空调',
++      ),
++      lighting: ControlRegionConfig.fromJson(
++        Map<String, dynamic>.from(json['lighting'] as Map? ?? const {}),
++        '灯光',
++      ),
++      devices: ControlRegionConfig.fromJson(devices, '设备'),
++    );
++  }
+ }
+ 
+ int _parseInt(Object? value, {required int fallback}) {
+--- lib\presentation\app_shell.dart.before
++++ lib\presentation\app_shell.dart
+@@ -78,10 +78,16 @@
+   }
+ 
+   @override
+-  Widget build(BuildContext context) {
++  Widget build(BuildContext context) => ListenableBuilder(
++    listenable: _connection,
++    builder: (context, _) => _buildShell(context),
++  );
++
++  Widget _buildShell(BuildContext context) {
+     final mediaSize = MediaQuery.sizeOf(context);
+     final compact = mediaSize.width < 600;
+-    final landscapeMedia = mediaSize.width > mediaSize.height && _index == 0;
++    final landscapeMedia =
++        mediaSize.width > mediaSize.height && _index == 0 && _connection.online;
+     return Scaffold(
+       appBar: landscapeMedia
+           ? null
+@@ -118,10 +124,9 @@
+                 ],
+               ),
+             ),
+-      body: ListenableBuilder(
+-        listenable: _connection,
+-        builder: (context, _) => Column(
+-          children: [
++      body: Column(
++        children: [
++          if (!_connection.online)
+             SafeArea(
+               bottom: false,
+               child: Row(
+@@ -138,43 +143,37 @@
+                     icon: const Icon(Icons.refresh),
+                     label: const Text('重新连接'),
+                   ),
+-                  IconButton(
+-                    onPressed: _openSettings,
+-                    tooltip: '连接设置',
+-                    icon: const Icon(Icons.settings_outlined),
+-                  ),
+                 ],
+               ),
+             ),
+-            Expanded(
+-              child: _connection.online
+-                  ? IndexedStack(
+-                      key: ValueKey(_connection.revision),
+-                      index: _index,
+-                      children: [
+-                        MediaPage(
+-                          repository: _connection.repository,
+-                          active: _index == 0,
+-                          onHiddenSettingsTap: landscapeMedia
+-                              ? _handleHiddenSettingsTap
+-                              : null,
+-                        ),
+-                        ControlPage(
+-                          repository: _connection.repository,
+-                          active: _index == 1,
+-                        ),
+-                        ScenePage(repository: _connection.repository),
+-                      ],
+-                    )
+-                  : Center(
+-                      child: Text(
+-                        '${_connection.message}\n恢复连接后将自动刷新控制数据',
+-                        textAlign: TextAlign.center,
+-                      ),
++          Expanded(
++            child: _connection.online
++                ? IndexedStack(
++                    key: ValueKey(_connection.revision),
++                    index: _index,
++                    children: [
++                      MediaPage(
++                        repository: _connection.repository,
++                        active: _index == 0,
++                        onHiddenSettingsTap: landscapeMedia
++                            ? _handleHiddenSettingsTap
++                            : null,
++                      ),
++                      ControlPage(
++                        repository: _connection.repository,
++                        active: _index == 1,
++                      ),
++                      ScenePage(repository: _connection.repository),
++                    ],
++                  )
++                : Center(
++                    child: Text(
++                      '${_connection.message}\n恢复连接后将自动刷新控制数据',
++                      textAlign: TextAlign.center,
+                     ),
+-            ),
+-          ],
+-        ),
++                  ),
++          ),
++        ],
+       ),
+       bottomNavigationBar: NavigationBar(
+         selectedIndex: _index,
+--- lib\presentation\control_page.dart.before
++++ lib\presentation\control_page.dart
+@@ -25,7 +25,8 @@
+   bool _hvacOn = true;
+   double _outputBrightness = 128;
+   final Map<String, bool> _lights = {};
+-  String? _projectorAction;
++  String? _deviceAction;
++  bool _deviceBusy = false;
+ 
+   @override
+   void initState() {
+@@ -124,8 +125,8 @@
+       if (config.hvac.enabled) (config.hvac.title, _buildHvac(config.hvac)),
+       if (config.lighting.enabled)
+         (config.lighting.title, _buildLighting(config.lighting)),
+-      if (config.projector.enabled)
+-        (config.projector.title, _buildProjector(config.projector)),
++      if (config.devices.enabled)
++        (config.devices.title, _buildDevices(config.devices)),
+     ];
+     if (regions.isEmpty) {
+       return const Center(
+@@ -424,41 +425,54 @@
+     );
+   }
+ 
+-  Widget _buildProjector(ControlRegionConfig region) {
++  Widget _buildDevices(ControlRegionConfig region) {
+     final items = region.items.where((item) => item.enabled).toList();
+-    return Center(
+-      child: ConstrainedBox(
+-        constraints: const BoxConstraints(maxWidth: 760),
+-        child: Padding(
+-          padding: const EdgeInsets.all(24),
+-          child: _SectionCard(
+-            title: '投影控制',
+-            icon: Icons.videocam_outlined,
+-            child: Row(
+-              children: [
+-                for (final item in items)
+-                  Expanded(
+-                    child: Padding(
+-                      padding: const EdgeInsets.all(8),
+-                      child: _ProjectorButton(
+-                        label: item.label,
+-                        powerOff: item.kind == 'power_off',
+-                        selected: _projectorAction == item.id,
+-                        onTap: () async {
+-                          final sent = await _execute('projector', item);
+-                          if (sent && mounted) {
+-                            setState(() => _projectorAction = item.id);
+-                          }
+-                        },
+-                      ),
+-                    ),
+-                  ),
+-              ],
+-            ),
+-          ),
+-        ),
++    if (items.isEmpty) {
++      return const Center(child: Text('暂无设备按钮，请在后台配置'));
++    }
++    return LayoutBuilder(
++      builder: (context, constraints) => ListView(
++        padding: const EdgeInsets.all(16),
++        children: [
++          if (_deviceBusy) const LinearProgressIndicator(),
++          _SectionCard(
++            title: region.title,
++            icon: Icons.devices_outlined,
++            child: GridView.builder(
++              shrinkWrap: true,
++              physics: const NeverScrollableScrollPhysics(),
++              itemCount: items.length,
++              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
++                crossAxisCount: constraints.maxWidth >= 900 ? 4 : 2,
++                crossAxisSpacing: 12,
++                mainAxisSpacing: 12,
++                mainAxisExtent: 100,
++              ),
++              itemBuilder: (context, index) {
++                final item = items[index];
++                return _ControlTile(
++                  label: item.label,
++                  icon: Icons.touch_app_outlined,
++                  selected: _deviceAction == item.id,
++                  onTap: _deviceBusy ? null : () => _executeDevice(item),
++                );
++              },
++            ),
++          ),
++        ],
+       ),
+     );
++  }
++
++  Future<void> _executeDevice(ControlButtonConfig item) async {
++    if (_deviceBusy) return;
++    setState(() => _deviceBusy = true);
++    final sent = await _execute('projector', item);
++    if (!mounted) return;
++    setState(() {
++      _deviceBusy = false;
++      if (sent) _deviceAction = item.id;
++    });
+   }
+ 
+   IconData _hvacIcon(ControlButtonConfig button) {
+@@ -554,7 +568,7 @@
+   final String label;
+   final IconData icon;
+   final bool selected;
+-  final VoidCallback onTap;
++  final VoidCallback? onTap;
+   final bool compact;
+ 
+   @override
+@@ -587,55 +601,6 @@
+               style: TextStyle(fontSize: compact ? 14 : 16),
+             ),
+           ),
+-        ],
+-      ),
+-    ),
+-  );
+-}
+-
+-class _ProjectorButton extends StatelessWidget {
+-  const _ProjectorButton({
+-    required this.label,
+-    required this.powerOff,
+-    required this.selected,
+-    required this.onTap,
+-  });
+-
+-  final String label;
+-  final bool powerOff;
+-  final bool selected;
+-  final VoidCallback onTap;
+-
+-  @override
+-  Widget build(BuildContext context) => InkWell(
+-    onTap: onTap,
+-    borderRadius: BorderRadius.circular(18),
+-    child: Container(
+-      height: 190,
+-      decoration: BoxDecoration(
+-        borderRadius: BorderRadius.circular(18),
+-        border: Border.all(
+-          color: selected ? AppColors.gold : AppColors.divider,
+-          width: 2,
+-        ),
+-        color: selected
+-            ? AppColors.gold.withValues(alpha: 0.14)
+-            : const Color(0xFF141414),
+-      ),
+-      child: Column(
+-        mainAxisAlignment: MainAxisAlignment.center,
+-        children: [
+-          Icon(
+-            Icons.power_settings_new,
+-            size: 52,
+-            color: powerOff ? Colors.redAccent : Colors.greenAccent,
+-          ),
+-          const SizedBox(height: 12),
+-          Text(
+-            powerOff ? 'OFF' : 'ON',
+-            style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800),
+-          ),
+-          Text(label, style: const TextStyle(color: AppColors.textMuted)),
+         ],
+       ),
+     ),
+--- /dev/null
++++ test/device_controls_test.dart
+@@ -0,0 +1,85 @@
++import 'dart:async';
++
++import 'package:flutter/material.dart';
++import 'package:flutter_test/flutter_test.dart';
++import 'package:padcontrol/core/app_config.dart';
++import 'package:padcontrol/data/mobile_control_repository.dart';
++import 'package:padcontrol/presentation/control_page.dart';
++
++import 'connection_recovery_test.dart' show PlayerFixture, flush;
++
++void main() {
++  testWidgets(
++    'device buttons preserve labels, IDs and bindings across refresh',
++    (tester) async {
++      final fixture = PlayerFixture();
++      var title = '投影';
++      var firstName = '幕布收起';
++      final commands = <Map<String, dynamic>>[];
++      final release = Completer<void>();
++      fixture.intercept = (request) async {
++        if (request.path == '/peripherals/actions/get_config') {
++          return fixture.reply({
++            'hvac': {'enabled': false},
++            'lighting': {'enabled': false},
++            'projector': {
++              'title': title,
++              'items': [
++                for (var i = 0; i < 8; i++)
++                  {
++                    'id': 'device_$i',
++                    'label': i == 0 ? firstName : '设备按钮 $i',
++                    'enabled': i != 1,
++                    'functions': [
++                      {'function_id': 'fixture', 'action': 'fixture'},
++                    ],
++                  },
++              ],
++            },
++          });
++        }
++        commands.add(Map<String, dynamic>.from(request.data as Map));
++        await release.future;
++        return fixture.reply({'executed': 1});
++      };
++      final client = fixture.create();
++      final repository = MobileControlRepository(
++        const AppConfig(serverIp: '127.0.0.1'),
++        client: client,
++      );
++      Widget page(bool active) => MaterialApp(
++        home: Scaffold(
++          body: ControlPage(repository: repository, active: active),
++        ),
++      );
++      await tester.pumpWidget(page(true));
++      await tester.pumpAndSettle();
++      expect(find.text('设备'), findsWidgets);
++      expect(find.text('投影'), findsNothing);
++      expect(find.text('ON'), findsNothing);
++      expect(find.text('OFF'), findsNothing);
++      expect(find.text('设备按钮 1'), findsNothing);
++      await tester.tap(find.text('幕布收起'));
++      await flush(tester);
++      await tester.tap(find.text('幕布收起'));
++      await flush(tester);
++      expect(commands, [
++        {'region': 'projector', 'button_id': 'device_0'},
++      ]);
++      release.complete();
++      await tester.pumpAndSettle();
++      expect(tester.takeException(), isNull);
++
++      title = '舞台设备';
++      firstName = '幕布升起';
++      await tester.pumpWidget(page(false));
++      await tester.pumpWidget(page(true));
++      await tester.pumpAndSettle();
++      expect(find.text('舞台设备'), findsWidgets);
++      expect(find.text('幕布升起'), findsOneWidget);
++      expect(find.text('幕布收起'), findsNothing);
++      await tester.pumpWidget(const SizedBox());
++      client.close();
++    },
++  );
++}

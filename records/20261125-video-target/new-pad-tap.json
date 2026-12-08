@@ -1,0 +1,132 @@
+{
+  "before": {
+    "1": {
+      "layerId": 1,
+      "state": "playing",
+      "path": "/storage/emulated/0/huoshan/video/人像视频2625x2160.mp4",
+      "duration": 20.833,
+      "position": 14.425,
+      "volume": 1,
+      "playbackRate": 1,
+      "playlistId": "",
+      "muted": false,
+      "locked": false
+    },
+    "2": {
+      "layerId": 2,
+      "state": "playing",
+      "path": "/storage/emulated/0/huoshan/video/智慧社区1016(1).mp4",
+      "duration": 35.202,
+      "position": 33.233,
+      "volume": 0.7999999523162842,
+      "playbackRate": 1,
+      "playlistId": "playlist_1483311480831_3148dd9a",
+      "muted": false,
+      "locked": false
+    }
+  },
+  "sampleTap": {
+    "1": {
+      "layerId": 1,
+      "state": "playing",
+      "path": "/storage/emulated/0/huoshan/video/SampleVideo_1280x720_5mb.mp4",
+      "duration": 29.568,
+      "position": 0.756,
+      "volume": 1,
+      "playbackRate": 1,
+      "playlistId": "",
+      "muted": false,
+      "locked": false
+    },
+    "2": {
+      "layerId": 2,
+      "state": "playing",
+      "path": "/storage/emulated/0/huoshan/video/智慧社区1016(1).mp4",
+      "duration": 35.202,
+      "position": 34.261,
+      "volume": 0.7999999523162842,
+      "playbackRate": 1,
+      "playlistId": "playlist_1483311480831_3148dd9a",
+      "muted": false,
+      "locked": false
+    }
+  },
+  "portraitTap": {
+    "1": {
+      "layerId": 1,
+      "state": "playing",
+      "path": "/storage/emulated/0/huoshan/video/人像视频2625x2160.mp4",
+      "duration": 20.833,
+      "position": 0.561,
+      "volume": 1,
+      "playbackRate": 1,
+      "playlistId": "",
+      "muted": false,
+      "locked": false
+    },
+    "2": {
+      "layerId": 2,
+      "state": "playing",
+      "path": "/storage/emulated/0/huoshan/video/智慧社区1016(1).mp4",
+      "duration": 35.202,
+      "position": 35.202,
+      "volume": 0.7999999523162842,
+      "playbackRate": 1,
+      "playlistId": "playlist_1483311480831_3148dd9a",
+      "muted": false,
+      "locked": false
+    }
+  },
+  "pause": {
+    "1": {
+      "layerId": 1,
+      "state": "paused",
+      "path": "/storage/emulated/0/huoshan/video/人像视频2625x2160.mp4",
+      "duration": 20.833,
+      "position": 3.342,
+      "volume": 1,
+      "playbackRate": 1,
+      "playlistId": "",
+      "muted": false,
+      "locked": false
+    },
+    "2": {
+      "layerId": 2,
+      "state": "playing",
+      "path": "/storage/emulated/0/huoshan/video/智慧社区1016(1).mp4",
+      "duration": 35.202,
+      "position": 3.763,
+      "volume": 0.7999999523162842,
+      "playbackRate": 1,
+      "playlistId": "playlist_1483311480831_3148dd9a",
+      "muted": false,
+      "locked": false
+    }
+  },
+  "resume": {
+    "1": {
+      "layerId": 1,
+      "state": "playing",
+      "path": "/storage/emulated/0/huoshan/video/人像视频2625x2160.mp4",
+      "duration": 20.833,
+      "position": 4.042,
+      "volume": 1,
+      "playbackRate": 1,
+      "playlistId": "",
+      "muted": false,
+      "locked": false
+    },
+    "2": {
+      "layerId": 2,
+      "state": "playing",
+      "path": "/storage/emulated/0/huoshan/video/智慧社区1016(1).mp4",
+      "duration": 35.202,
+      "position": 4.735,
+      "volume": 0.7999999523162842,
+      "playbackRate": 1,
+      "playlistId": "playlist_1483311480831_3148dd9a",
+      "muted": false,
+      "locked": false
+    }
+  }
+}

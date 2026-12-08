@@ -1,0 +1,1343 @@
+--- a/pubspec.lock
++++ b/pubspec.lock
+@@ -9,6 +9,14 @@
+       url: "https://pub.flutter-io.cn"
+     source: hosted
+     version: "2.13.1"
++  boolean_selector:
++    dependency: transitive
++    description:
++      name: boolean_selector
++      sha256: "8aab1771e1243a5063b8b0ff68042d67334e3feab9e95b9490f9a6ebf73b42ea"
++      url: "https://pub.flutter-io.cn"
++    source: hosted
++    version: "2.1.2"
+   characters:
+     dependency: transitive
+     description:
+@@ -17,6 +25,14 @@
+       url: "https://pub.flutter-io.cn"
+     source: hosted
+     version: "1.4.1"
++  clock:
++    dependency: transitive
++    description:
++      name: clock
++      sha256: fddb70d9b5277016c77a80201021d40a2247104d9f4aa7bab7157b7e3f05b84b
++      url: "https://pub.flutter-io.cn"
++    source: hosted
++    version: "1.1.2"
+   collection:
+     dependency: transitive
+     description:
+@@ -41,6 +57,14 @@
+       url: "https://pub.flutter-io.cn"
+     source: hosted
+     version: "2.2.2"
++  fake_async:
++    dependency: transitive
++    description:
++      name: fake_async
++      sha256: "5368f224a74523e8d2e7399ea1638b37aecfca824a3cc4dfdf77bf1fa905ac44"
++      url: "https://pub.flutter-io.cn"
++    source: hosted
++    version: "1.3.3"
+   ffi:
+     dependency: transitive
+     description:
+@@ -70,6 +94,11 @@
+       url: "https://pub.flutter-io.cn"
+     source: hosted
+     version: "6.0.0"
++  flutter_test:
++    dependency: "direct dev"
++    description: flutter
++    source: sdk
++    version: "0.0.0"
+   flutter_web_plugins:
+     dependency: transitive
+     description: flutter
+@@ -83,6 +112,30 @@
+       url: "https://pub.flutter-io.cn"
+     source: hosted
+     version: "4.1.2"
++  leak_tracker:
++    dependency: transitive
++    description:
++      name: leak_tracker
++      sha256: "33e2e26bdd85a0112ec15400c8cbffea70d0f9c3407491f672a2fad47915e2de"
++      url: "https://pub.flutter-io.cn"
++    source: hosted
++    version: "11.0.2"
++  leak_tracker_flutter_testing:
++    dependency: transitive
++    description:
++      name: leak_tracker_flutter_testing
++      sha256: "1dbc140bb5a23c75ea9c4811222756104fbcd1a27173f0c34ca01e16bea473c1"
++      url: "https://pub.flutter-io.cn"
++    source: hosted
++    version: "3.0.10"
++  leak_tracker_testing:
++    dependency: transitive
++    description:
++      name: leak_tracker_testing
++      sha256: "8d5a2d49f4a66b49744b23b018848400d23e54caf9463f4eb20df3eb8acb2eb1"
++      url: "https://pub.flutter-io.cn"
++    source: hosted
++    version: "3.0.2"
+   lints:
+     dependency: transitive
+     description:
+@@ -91,6 +144,14 @@
+       url: "https://pub.flutter-io.cn"
+     source: hosted
+     version: "6.1.0"
++  matcher:
++    dependency: transitive
++    description:
++      name: matcher
++      sha256: dc0b7dc7651697ea4ff3e69ef44b0407ea32c487a39fff6a4004fa585e901861
++      url: "https://pub.flutter-io.cn"
++    source: hosted
++    version: "0.12.19"
+   material_color_utilities:
+     dependency: transitive
+     description:
+@@ -232,6 +293,22 @@
+       url: "https://pub.flutter-io.cn"
+     source: hosted
+     version: "1.10.2"
++  stack_trace:
++    dependency: transitive
++    description:
++      name: stack_trace
++      sha256: "8b27215b45d22309b5cddda1aa2b19bdfec9df0e765f2de506401c071d38d1b1"
++      url: "https://pub.flutter-io.cn"
++    source: hosted
++    version: "1.12.1"
++  stream_channel:
++    dependency: transitive
++    description:
++      name: stream_channel
++      sha256: "969e04c80b8bcdf826f8f16579c7b14d780458bd97f56d107d3950fdbeef059d"
++      url: "https://pub.flutter-io.cn"
++    source: hosted
++    version: "2.1.4"
+   string_scanner:
+     dependency: transitive
+     description:
+@@ -248,6 +325,14 @@
+       url: "https://pub.flutter-io.cn"
+     source: hosted
+     version: "1.2.2"
++  test_api:
++    dependency: transitive
++    description:
++      name: test_api
++      sha256: "949a932224383300f01be9221c39180316445ecb8e7547f70a41a35bf421fb9e"
++      url: "https://pub.flutter-io.cn"
++    source: hosted
++    version: "0.7.11"
+   typed_data:
+     dependency: transitive
+     description:
+@@ -264,6 +349,14 @@
+       url: "https://pub.flutter-io.cn"
+     source: hosted
+     version: "2.2.0"
++  vm_service:
++    dependency: transitive
++    description:
++      name: vm_service
++      sha256: "89b11d62e1040ee681af3b4f1c97a803ecbf010c6e8b9c5896ee5b08c3bf7b78"
++      url: "https://pub.flutter-io.cn"
++    source: hosted
++    version: "15.4.0"
+   web:
+     dependency: transitive
+     description:
+--- a/pubspec.yaml
++++ b/pubspec.yaml
+@@ -1,7 +1,7 @@
+ name: padcontrol
+ description: HVIDEO Android tablet control client for the 8081 API.
+ publish_to: none
+-version: 1.0.4+5
++version: 1.0.5+6
+ 
+ environment:
+   sdk: "3.12.2"
+@@ -14,6 +14,8 @@
+   shared_preferences: 2.5.5
+ 
+ dev_dependencies:
++  flutter_test:
++    sdk: flutter
+   flutter_lints: 6.0.0
+ 
+ flutter:
+--- a/lib/data/api_client.dart
++++ b/lib/data/api_client.dart
+@@ -1,6 +1,7 @@
+ import 'dart:io';
+ 
+ import 'package:dio/dio.dart';
++import 'package:flutter/foundation.dart';
+ 
+ import '../core/app_config.dart';
+ import 'api_response.dart';
+@@ -24,8 +25,14 @@
+ 
+   final AppConfig config;
+   final Dio _dio;
++  bool _closed = false;
++  void Function(ApiException error)? onUnavailable;
+ 
+-  void close() => _dio.close(force: true);
++  void close() {
++    _closed = true;
++    onUnavailable = null;
++    _dio.close(force: true);
++  }
+ 
+   Uri thumbnailUri(String path) =>
+       Uri.http(config.authority, '/api/v1/materials/thumbnail', {'path': path});
+@@ -36,6 +43,8 @@
+     Duration? receiveTimeout,
+   }) async {
+     return _request(
++      'GET',
++      path,
+       () => _dio.get<dynamic>(
+         path,
+         queryParameters: queryParameters,
+@@ -50,6 +59,8 @@
+     Duration? receiveTimeout,
+   }) async {
+     return _request(
++      'POST',
++      path,
+       () => _dio.post<dynamic>(
+         path,
+         data: body,
+@@ -62,7 +73,7 @@
+     String path, {
+     Map<String, dynamic> body = const {},
+   }) async {
+-    return _request(() => _dio.put<dynamic>(path, data: body));
++    return _request('PUT', path, () => _dio.put<dynamic>(path, data: body));
+   }
+ 
+   Future<dynamic> moduleAction(
+@@ -80,10 +91,20 @@
+   }
+ 
+   Future<dynamic> _request(
++    String method,
++    String path,
+     Future<Response<dynamic>> Function() operation,
+   ) async {
++    if (_closed) {
++      throw const ApiException('旧连接已关闭', kind: ApiFailureKind.cancelled);
++    }
++    final elapsed = Stopwatch()..start();
++    late ApiException failure;
+     try {
+       final response = await operation();
++      if (_closed) {
++        throw const ApiException('旧连接已关闭', kind: ApiFailureKind.cancelled);
++      }
+       return ApiEnvelope.fromJson(response.data).unwrap();
+     } on DioException catch (error) {
+       final response = error.response;
+@@ -91,36 +112,46 @@
+         try {
+           return ApiEnvelope.fromJson(response!.data).unwrap();
+         } on ApiException catch (apiError) {
+-          throw ApiException(
++          failure = ApiException(
+             apiError.message,
+             statusCode: response?.statusCode,
++            code: apiError.code,
+             details: apiError.details,
+             kind: apiError.kind,
+           );
+         }
++      } else {
++        final message = switch (error.type) {
++          DioExceptionType.connectionTimeout => '连接服务器超时',
++          DioExceptionType.receiveTimeout => '等待服务器响应超时',
++          DioExceptionType.sendTimeout => '发送请求超时',
++          DioExceptionType.connectionError => '无法连接 ${config.authority}',
++          DioExceptionType.badCertificate => '服务器证书错误',
++          DioExceptionType.cancel => '请求已取消',
++          _ => error.message ?? '网络请求失败',
++        };
++        failure = ApiException(
++          message,
++          statusCode: response?.statusCode,
++          details: error,
++          kind: _kindFor(error.type),
++        );
+       }
+-      final message = switch (error.type) {
+-        DioExceptionType.connectionTimeout => '连接服务器超时',
+-        DioExceptionType.receiveTimeout => '等待服务器响应超时',
+-        DioExceptionType.sendTimeout => '发送请求超时',
+-        DioExceptionType.connectionError => '无法连接 ${config.authority}',
+-        DioExceptionType.badCertificate => '服务器证书错误',
+-        DioExceptionType.cancel => '请求已取消',
+-        _ => error.message ?? '网络请求失败',
+-      };
+-      throw ApiException(
+-        message,
+-        statusCode: response?.statusCode,
+-        details: error,
+-        kind: _kindFor(error.type),
+-      );
+     } on SocketException catch (error) {
+-      throw ApiException(
++      failure = ApiException(
+         '无法连接 ${config.authority}',
+         details: error,
+         kind: ApiFailureKind.connection,
+       );
++    } on ApiException catch (error) {
++      failure = error;
+     }
++    debugPrint(
++      'player-api $method $path elapsedMs=${elapsed.elapsedMilliseconds} '
++      'status=${failure.statusCode} kind=${failure.kind.name} code=${failure.code}',
++    );
++    if (!_closed && failure.isUnavailable) onUnavailable?.call(failure);
++    throw failure;
+   }
+ 
+   ApiFailureKind _kindFor(DioExceptionType type) => switch (type) {
+@@ -128,7 +159,7 @@
+     DioExceptionType.connectionError ||
+     DioExceptionType.badCertificate => ApiFailureKind.connection,
+     DioExceptionType.receiveTimeout ||
+-    DioExceptionType.sendTimeout => ApiFailureKind.connection,
++    DioExceptionType.sendTimeout => ApiFailureKind.timeout,
+     DioExceptionType.cancel => ApiFailureKind.cancelled,
+     _ => ApiFailureKind.unknown,
+   };
+--- a/lib/data/api_response.dart
++++ b/lib/data/api_response.dart
+@@ -1,19 +1,33 @@
+-enum ApiFailureKind { connection, response, protocol, cancelled, unknown }
++enum ApiFailureKind {
++  connection,
++  timeout,
++  response,
++  protocol,
++  cancelled,
++  unknown,
++}
+ 
+ class ApiException implements Exception {
+   const ApiException(
+     this.message, {
+     this.statusCode,
++    this.code,
+     this.details,
+     this.kind = ApiFailureKind.unknown,
+   });
+ 
+   final String message;
+   final int? statusCode;
++  final String? code;
+   final Object? details;
+   final ApiFailureKind kind;
+ 
+   bool get isConnectionFailure => kind == ApiFailureKind.connection;
++  bool get isUnavailable =>
++      isConnectionFailure ||
++      kind == ApiFailureKind.timeout ||
++      code == 'PLAYER_UNAVAILABLE' ||
++      code == 'SERVER_BUSY';
+ 
+   @override
+   String toString() => message;
+@@ -49,6 +63,7 @@
+     final rawMessage = error is Map ? (error as Map)['message'] : error;
+     throw ApiException(
+       rawMessage?.toString() ?? '服务器返回失败',
++      code: error is Map ? (error as Map)['code']?.toString() : null,
+       kind: ApiFailureKind.response,
+     );
+   }
+--- a/lib/presentation/app_shell.dart
++++ b/lib/presentation/app_shell.dart
+@@ -5,7 +5,7 @@
+ import '../core/app_config.dart';
+ import '../core/app_theme.dart';
+ import '../core/hidden_tap_sequence.dart';
+-import '../data/mobile_control_repository.dart';
++import '../data/player_connection.dart';
+ import 'control_page.dart';
+ import 'media_page.dart';
+ import 'scene_page.dart';
+@@ -16,21 +16,39 @@
+     super.key,
+     required this.config,
+     required this.onConfigChanged,
++    this.connection,
+   });
+ 
+   final AppConfig config;
+   final Future<void> Function(AppConfig config) onConfigChanged;
++  final PlayerConnection? connection;
+ 
+   @override
+   State<AppShell> createState() => _AppShellState();
+ }
+ 
+-class _AppShellState extends State<AppShell> {
+-  late final MobileControlRepository _repository = MobileControlRepository(
+-    widget.config,
+-  );
++class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
++  late final PlayerConnection _connection =
++      widget.connection ?? PlayerConnection(widget.config);
+   final HiddenTapSequence _hiddenSettingsSequence = HiddenTapSequence();
+   int _index = 0;
++
++  @override
++  void initState() {
++    super.initState();
++    WidgetsBinding.instance.addObserver(this);
++    unawaited(_connection.reconnect());
++  }
++
++  @override
++  void didChangeAppLifecycleState(AppLifecycleState state) {
++    if (state == AppLifecycleState.resumed) {
++      unawaited(_connection.resume());
++    } else if (state == AppLifecycleState.paused ||
++        state == AppLifecycleState.detached) {
++      _connection.pause();
++    }
++  }
+ 
+   void _handleHiddenSettingsTap() {
+     if (_hiddenSettingsSequence.registerTap()) {
+@@ -45,12 +63,17 @@
+         builder: (context) => SettingsPage(initialConfig: widget.config),
+       ),
+     );
+-    if (updated != null) await widget.onConfigChanged(updated);
++    if (!mounted || updated == null) return;
++    await widget.onConfigChanged(updated);
++    if (mounted && updated.baseUrl == widget.config.baseUrl) {
++      await _connection.reconnect();
++    }
+   }
+ 
+   @override
+   void dispose() {
+-    _repository.client.close();
++    WidgetsBinding.instance.removeObserver(this);
++    _connection.dispose();
+     super.dispose();
+   }
+ 
+@@ -59,16 +82,6 @@
+     final mediaSize = MediaQuery.sizeOf(context);
+     final compact = mediaSize.width < 600;
+     final landscapeMedia = mediaSize.width > mediaSize.height && _index == 0;
+-    final pages = [
+-      MediaPage(
+-        repository: _repository,
+-        active: _index == 0,
+-        onHiddenSettingsTap: landscapeMedia ? _handleHiddenSettingsTap : null,
+-        serverIp: landscapeMedia ? widget.config.serverIp : null,
+-      ),
+-      ControlPage(repository: _repository, active: _index == 1),
+-      ScenePage(repository: _repository),
+-    ];
+     return Scaffold(
+       appBar: landscapeMedia
+           ? null
+@@ -116,7 +129,66 @@
+                 ],
+               ),
+             ),
+-      body: IndexedStack(index: _index, children: pages),
++      body: ListenableBuilder(
++        listenable: _connection,
++        builder: (context, _) => Column(
++          children: [
++            SafeArea(
++              bottom: false,
++              child: Row(
++                children: [
++                  const SizedBox(width: 12),
++                  Expanded(
++                    child: Text(
++                      '${widget.config.serverIp} · ${_connection.message}',
++                    ),
++                  ),
++                  TextButton.icon(
++                    onPressed: () => unawaited(_connection.reconnect()),
++                    icon: const Icon(Icons.refresh),
++                    label: const Text('重新连接'),
++                  ),
++                  IconButton(
++                    onPressed: _openSettings,
++                    tooltip: '连接设置',
++                    icon: const Icon(Icons.settings_outlined),
++                  ),
++                ],
++              ),
++            ),
++            Expanded(
++              child: _connection.online
++                  ? IndexedStack(
++                      key: ValueKey(_connection.revision),
++                      index: _index,
++                      children: [
++                        MediaPage(
++                          repository: _connection.repository,
++                          active: _index == 0,
++                          onHiddenSettingsTap: landscapeMedia
++                              ? _handleHiddenSettingsTap
++                              : null,
++                          serverIp: landscapeMedia
++                              ? widget.config.serverIp
++                              : null,
++                        ),
++                        ControlPage(
++                          repository: _connection.repository,
++                          active: _index == 1,
++                        ),
++                        ScenePage(repository: _connection.repository),
++                      ],
++                    )
++                  : Center(
++                      child: Text(
++                        '${_connection.message}\n恢复连接后将自动刷新控制数据',
++                        textAlign: TextAlign.center,
++                      ),
++                    ),
++            ),
++          ],
++        ),
++      ),
+       bottomNavigationBar: NavigationBar(
+         selectedIndex: _index,
+         height: compact ? 66 : 74,
+--- a/lib/presentation/control_page.dart
++++ b/lib/presentation/control_page.dart
+@@ -1,7 +1,6 @@
+ import 'package:flutter/material.dart';
+ 
+ import '../core/app_theme.dart';
+-import '../data/api_response.dart';
+ import '../data/mobile_control_repository.dart';
+ import '../data/models.dart';
+ import 'widgets/top_message.dart';
+@@ -93,15 +92,7 @@
+   }
+ 
+   void _showConnectionFailure(Object error) {
+-    if (!mounted) return;
+-    if (error is ApiException && error.isConnectionFailure) {
+-      showServerConnectionError(context);
+-      return;
+-    }
+-    final message = error is ApiException ? error.message : error.toString();
+-    ScaffoldMessenger.of(
+-      context,
+-    ).showSnackBar(SnackBar(content: Text('命令发送失败：$message')));
++    if (mounted) showControlError(context, error);
+   }
+ 
+   Future<void> _setOutputBrightness(double value) async {
+--- a/lib/presentation/media_page.dart
++++ b/lib/presentation/media_page.dart
+@@ -3,7 +3,6 @@
+ import 'package:flutter/material.dart';
+ 
+ import '../core/app_theme.dart';
+-import '../data/api_response.dart';
+ import '../data/mobile_control_repository.dart';
+ import '../data/models.dart';
+ import 'widgets/media_card.dart';
+@@ -117,7 +116,7 @@
+         _refreshSystemVolume(),
+       ]);
+     } catch (error) {
+-      _error = error.toString();
++      if (mounted) _error = error.toString();
+     } finally {
+       if (mounted) setState(() => _loading = false);
+     }
+@@ -131,7 +130,7 @@
+     try {
+       await _loadMediaInternal();
+     } catch (error) {
+-      _error = error.toString();
++      if (mounted) _error = error.toString();
+     } finally {
+       if (mounted) setState(() => _loading = false);
+     }
+@@ -230,6 +229,7 @@
+       _mediaCommandBusy = true;
+       _selected = item;
+     });
++    var completed = false;
+     try {
+       if (_kind == MediaKind.usb && item.kind != MediaKind.image) {
+         final playable = _items
+@@ -250,8 +250,9 @@
+           playlistId: _playlistId,
+         );
+       }
++      completed = true;
+       await Future<void>.delayed(const Duration(milliseconds: 350));
+-      await _refreshStatus(silent: true);
++      if (mounted) await _refreshStatus(silent: true);
+     } catch (error) {
+       if (mounted && _pendingPlay == null) {
+         setState(() => _selected = previousSelected);
+@@ -262,7 +263,7 @@
+         final pendingPlay = _pendingPlay;
+         _pendingPlay = null;
+         setState(() => _mediaCommandBusy = false);
+-        if (pendingPlay != null && !identical(pendingPlay, item)) {
++        if (completed && pendingPlay != null && !identical(pendingPlay, item)) {
+           unawaited(_play(pendingPlay));
+         }
+       }
+@@ -283,10 +284,12 @@
+     setState(() => _busyControls.add(control));
+     try {
+       final result = await command();
++      if (!mounted) return;
+       onSuccess?.call(result);
+       await Future<void>.delayed(const Duration(milliseconds: 120));
+-      await _refreshStatus(silent: true);
++      if (mounted) await _refreshStatus(silent: true);
+     } catch (error) {
++      if (!mounted) return;
+       _statusNotifier.value = previous;
+       _showConnectionFailure(error);
+     } finally {
+@@ -295,10 +298,7 @@
+   }
+ 
+   void _showConnectionFailure(Object error) {
+-    if (!mounted || error is! ApiException || !error.isConnectionFailure) {
+-      return;
+-    }
+-    showServerConnectionError(context);
++    if (mounted) showControlError(context, error);
+   }
+ 
+   @override
+@@ -395,7 +395,7 @@
+                           detail: _kind == MediaKind.usb
+                               ? '插入U盘后下拉刷新'
+                               : '请在 HVIDEO 服务器中添加素材',
+-                          onRetry: _loadMedia,
++                          onRetry: _initialize,
+                         ),
+                       )
+                     else
+--- a/lib/presentation/scene_page.dart
++++ b/lib/presentation/scene_page.dart
+@@ -1,7 +1,6 @@
+ import 'package:flutter/material.dart';
+ 
+ import '../core/app_theme.dart';
+-import '../data/api_response.dart';
+ import '../data/mobile_control_repository.dart';
+ import '../data/models.dart';
+ import 'widgets/top_message.dart';
+@@ -79,10 +78,7 @@
+   }
+ 
+   void _showConnectionFailure(Object error) {
+-    if (!mounted || error is! ApiException || !error.isConnectionFailure) {
+-      return;
+-    }
+-    showServerConnectionError(context);
++    if (mounted) showControlError(context, error);
+   }
+ 
+   @override
+--- a/lib/presentation/settings_page.dart
++++ b/lib/presentation/settings_page.dart
+@@ -79,10 +79,13 @@
+       _testing = true;
+       _message = null;
+     });
++    final repository = MobileControlRepository(config);
+     try {
+-      await MobileControlRepository(config).getSystemStatus();
++      final status = await repository.getSystemStatus();
+       if (!mounted) return;
+-      setState(() => _message = null);
++      setState(
++        () => _message = status['ready'] == false ? '网络已连接，播放器正在启动' : '连接成功',
++      );
+     } catch (error) {
+       if (!mounted) return;
+       setState(() {
+@@ -93,6 +96,7 @@
+         };
+       });
+     } finally {
++      repository.client.close();
+       if (mounted) setState(() => _testing = false);
+     }
+   }
+--- a/lib/presentation/widgets/top_message.dart
++++ b/lib/presentation/widgets/top_message.dart
+@@ -1,13 +1,14 @@
+ import 'dart:async';
+ 
+ import 'package:flutter/material.dart';
++import '../../data/api_response.dart';
+ 
+ OverlayEntry? _activeServerConnectionMessage;
+ Timer? _activeServerConnectionMessageTimer;
+ 
+-const serverConnectionErrorText = '连接服务器失败，请检查服务器 IP 和网络';
+-
+-void showServerConnectionError(BuildContext context) {
++void showControlError(BuildContext context, Object error) {
++  if (error is ApiException && error.kind == ApiFailureKind.cancelled) return;
++  final message = error is ApiException ? error.message : '控制失败：$error';
+   _activeServerConnectionMessageTimer?.cancel();
+   final previous = _activeServerConnectionMessage;
+   if (previous?.mounted ?? false) previous!.remove();
+@@ -52,14 +53,14 @@
+                       ),
+                     ],
+                   ),
+-                  child: const Row(
++                  child: Row(
+                     mainAxisSize: MainAxisSize.min,
+                     children: [
+-                      Icon(Icons.error_outline, color: Colors.redAccent),
+-                      SizedBox(width: 10),
++                      const Icon(Icons.error_outline, color: Colors.redAccent),
++                      const SizedBox(width: 10),
+                       Flexible(
+                         child: Text(
+-                          serverConnectionErrorText,
++                          message,
+                           maxLines: 3,
+                           overflow: TextOverflow.ellipsis,
+                           style: TextStyle(
+--- /dev/null
++++ b/lib/data/player_connection.dart
+@@ -0,0 +1,166 @@
++import 'dart:async';
++
++import 'package:flutter/foundation.dart';
++
++import '../core/app_config.dart';
++import 'api_client.dart';
++import 'api_response.dart';
++import 'mobile_control_repository.dart';
++
++enum PlayerConnectionState { connecting, online, offline, paused }
++
++/// Owns one HTTP session at a time; recovery never replays control commands.
++class PlayerConnection extends ChangeNotifier {
++  PlayerConnection(this.config, {ApiClient Function()? createClient})
++    : _createClient = createClient ?? (() => ApiClient(config));
++
++  final AppConfig config;
++  final ApiClient Function() _createClient;
++  ApiClient? _client;
++  MobileControlRepository? _repository;
++  Timer? _timer;
++  bool _disposed = false;
++  bool _paused = false;
++  bool _checking = false;
++  int _generation = 0;
++  int _failures = 0;
++  int revision = 0;
++  String? _instanceId;
++  String message = '正在连接播放器…';
++  PlayerConnectionState state = PlayerConnectionState.connecting;
++
++  bool get online => state == PlayerConnectionState.online;
++  MobileControlRepository get repository => _repository!;
++
++  Future<void> reconnect() {
++    if (_disposed || _paused) return Future.value();
++    _timer?.cancel();
++    _generation++;
++    _checking = false;
++    _client?.close();
++    _client = null;
++    _failures = 0;
++    state = PlayerConnectionState.connecting;
++    message = '正在连接播放器…';
++    notifyListeners();
++    return _check();
++  }
++
++  void pause() {
++    if (_disposed || _paused) return;
++    _paused = true;
++    _generation++;
++    _checking = false;
++    _timer?.cancel();
++    _client?.close();
++    _client = null;
++    state = PlayerConnectionState.paused;
++    message = '应用已暂停连接';
++    notifyListeners();
++  }
++
++  Future<void> resume() {
++    _paused = false;
++    return reconnect();
++  }
++
++  void _unavailable(ApiException error) {
++    if (_disposed || _paused) return;
++    _generation++;
++    _checking = false;
++    _client?.close();
++    _client = null;
++    state = PlayerConnectionState.offline;
++    message = error.message;
++    notifyListeners();
++    _scheduleRetry();
++  }
++
++  void _scheduleRetry() {
++    final seconds = 1 << (_failures < 3 ? _failures : 3);
++    _failures++;
++    debugPrint('player-connection retryIn=${seconds}s reason=$message');
++    _schedule(Duration(seconds: seconds));
++  }
++
++  void _schedule(Duration delay) {
++    _timer?.cancel();
++    if (!_disposed && !_paused) _timer = Timer(delay, _check);
++  }
++
++  Future<void> _check() async {
++    if (_disposed || _paused || _checking) return;
++    _checking = true;
++    final generation = _generation;
++    bool current() => !_disposed && !_paused && generation == _generation;
++    if (_client == null) {
++      _client = _createClient();
++      _repository = MobileControlRepository(config, client: _client);
++      _client!.onUnavailable = _unavailable;
++    }
++    var client = _client!;
++    try {
++      final heartbeat = await client.get(
++        '/heartbeat',
++        receiveTimeout: const Duration(seconds: 3),
++      );
++      if (!current()) return;
++      if (heartbeat is! Map) {
++        throw const ApiException('播放器心跳响应无效', kind: ApiFailureKind.protocol);
++      }
++      final instanceId = heartbeat['instance_id']?.toString();
++      final restarted =
++          online &&
++          _instanceId != null &&
++          instanceId != null &&
++          instanceId != _instanceId;
++      if (!online || restarted) {
++        if (restarted) {
++          state = PlayerConnectionState.connecting;
++          message = '播放器已重启，正在恢复控制…';
++          client.close();
++          client = _createClient();
++          _client = client;
++          _repository = MobileControlRepository(config, client: client);
++          client.onUnavailable = _unavailable;
++          notifyListeners();
++        }
++        final status = await _repository!.getSystemStatus();
++        if (!current()) return;
++        if (status['ready'] == false) {
++          throw const ApiException(
++            '播放器正在启动，稍后自动重连',
++            code: 'PLAYER_UNAVAILABLE',
++          );
++        }
++        revision++;
++        state = PlayerConnectionState.online;
++        message = '播放器已连接';
++        _failures = 0;
++        _instanceId = instanceId;
++        notifyListeners();
++      }
++      _schedule(const Duration(seconds: 5));
++    } on ApiException catch (error) {
++      if (!current()) return;
++      _unavailable(error);
++    } catch (error, stack) {
++      if (!current()) return;
++      debugPrint('player-connection invalid response: $error\n$stack');
++      _unavailable(
++        const ApiException('播放器响应无效，请检查设备地址', kind: ApiFailureKind.protocol),
++      );
++    } finally {
++      if (current()) _checking = false;
++    }
++  }
++
++  @override
++  void dispose() {
++    _disposed = true;
++    _generation++;
++    _timer?.cancel();
++    _client?.close();
++    super.dispose();
++  }
++}
+--- /dev/null
++++ b/test/connection_recovery_test.dart
+@@ -0,0 +1,436 @@
++import 'dart:async';
++import 'dart:convert';
++import 'dart:io';
++import 'dart:typed_data';
++
++import 'package:dio/dio.dart';
++import 'package:dio/io.dart';
++import 'package:flutter/material.dart';
++import 'package:flutter_test/flutter_test.dart';
++import 'package:padcontrol/core/app_config.dart';
++import 'package:padcontrol/data/api_client.dart';
++import 'package:padcontrol/data/api_response.dart';
++import 'package:padcontrol/data/player_connection.dart';
++import 'package:padcontrol/presentation/app_shell.dart';
++import 'package:padcontrol/presentation/widgets/top_message.dart';
++
++class PlayerFixture {
++  final requests = <RequestOptions>[];
++  final adapters = <FixtureAdapter>[];
++  String instance = 'first';
++  bool available = true;
++  bool ready = true;
++  bool rejectCommands = false;
++  Future<ResponseBody> Function(RequestOptions)? intercept;
++
++  ResponseBody reply(Object? data, {int status = 200, String? code}) =>
++      ResponseBody.fromString(
++        jsonEncode({
++          'ok': status < 400,
++          'data': data,
++          'error': code == null ? null : {'code': code, 'message': '主设备控制中'},
++        }),
++        status,
++        headers: {
++          Headers.contentTypeHeader: ['application/json'],
++        },
++      );
++
++  Future<ResponseBody> serve(RequestOptions request) async {
++    requests.add(request);
++    if (intercept != null) return intercept!(request);
++    if (!available) {
++      throw DioException(
++        requestOptions: request,
++        type: DioExceptionType.connectionError,
++      );
++    }
++    if (request.method == 'POST') {
++      if (rejectCommands) {
++        return reply(null, status: 409, code: 'SYNC_FOLLOWER_CONTROLLED');
++      }
++      return reply({'volume': 0.5});
++    }
++    return reply(switch (request.path) {
++      '/heartbeat' => {'status': 'ok', 'instance_id': instance},
++      '/system/status' => {'ready': ready},
++      '/video/status' => {
++        'state': 'stopped',
++        'path': '',
++        'position': 0,
++        'duration': 0,
++      },
++      _ => <Object?>[],
++    });
++  }
++
++  ApiClient create() {
++    final adapter = FixtureAdapter(serve);
++    adapters.add(adapter);
++    final dio = Dio(BaseOptions(baseUrl: 'http://127.0.0.1:8081/api/v1'))
++      ..httpClientAdapter = adapter;
++    return ApiClient(const AppConfig(serverIp: '127.0.0.1'), dio: dio);
++  }
++
++  PlayerConnection connection() => PlayerConnection(
++    const AppConfig(serverIp: '127.0.0.1'),
++    createClient: create,
++  );
++}
++
++class FixtureAdapter implements HttpClientAdapter {
++  FixtureAdapter(this.serve);
++  final Future<ResponseBody> Function(RequestOptions) serve;
++  bool closed = false;
++  @override
++  Future<ResponseBody> fetch(
++    RequestOptions request,
++    Stream<Uint8List>? stream,
++    Future<void>? cancel,
++  ) => serve(request);
++  @override
++  void close({bool force = false}) {
++    closed = true;
++  }
++}
++
++class LocalHttp extends HttpOverrides {}
++
++Future<void> flush(WidgetTester tester) async {
++  for (var i = 0; i < 12; i++) {
++    await tester.pump(const Duration(milliseconds: 10));
++  }
++}
++
++void main() {
++  test(
++    'real HTTP outage recovers on the same port and a lost command is never resent',
++    () async {
++      final initial = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
++      final port = initial.port;
++      await initial.close(force: true);
++      final config = const AppConfig(serverIp: '127.0.0.1');
++      ApiClient create() => ApiClient(
++        config,
++        dio:
++            Dio(
++                BaseOptions(
++                  baseUrl: 'http://127.0.0.1:$port/api/v1',
++                  connectTimeout: const Duration(seconds: 1),
++                  receiveTimeout: const Duration(seconds: 1),
++                ),
++              )
++              ..httpClientAdapter = IOHttpClientAdapter(
++                createHttpClient: () => LocalHttp().createHttpClient(null),
++              ),
++      );
++      final connection = PlayerConnection(config, createClient: create);
++      HttpServer? server;
++      var commands = 0;
++      Future<void> waitOnline() async {
++        if (connection.online) return;
++        final ready = Completer<void>();
++        void changed() {
++          if (connection.online && !ready.isCompleted) ready.complete();
++        }
++
++        connection.addListener(changed);
++        try {
++          await ready.future.timeout(const Duration(seconds: 6));
++        } finally {
++          connection.removeListener(changed);
++        }
++      }
++
++      try {
++        await connection.reconnect();
++        expect(connection.online, false);
++        server = await HttpServer.bind(InternetAddress.loopbackIPv4, port);
++        server.listen((request) async {
++          if (request.method == 'POST') {
++            commands++;
++            final socket = await request.response.detachSocket(
++              writeHeaders: false,
++            );
++            socket.destroy();
++            return;
++          }
++          request.response.headers.contentType = ContentType.json;
++          request.response.write(
++            jsonEncode({
++              'ok': true,
++              'data': request.uri.path.endsWith('/heartbeat')
++                  ? {'status': 'ok', 'instance_id': 'real'}
++                  : {'ready': true},
++              'error': null,
++            }),
++          );
++          await request.response.close();
++        });
++        await waitOnline();
++        await expectLater(
++          connection.repository.pause(1),
++          throwsA(isA<ApiException>()),
++        );
++        await waitOnline();
++        expect(commands, 1);
++        expect(connection.revision, 2);
++      } finally {
++        connection.dispose();
++        await server?.close(force: true);
++      }
++    },
++  );
++
++  testWidgets(
++    'same IP manual reconnect replaces session and reads readiness again',
++    (tester) async {
++      final fixture = PlayerFixture();
++      final connection = fixture.connection();
++      unawaited(connection.reconnect());
++      await flush(tester);
++      expect(connection.online, true);
++      final old = connection.repository;
++      unawaited(connection.reconnect());
++      await flush(tester);
++      expect(connection.online, true);
++      expect(connection.revision, 2);
++      expect(identical(connection.repository, old), false);
++      expect(fixture.adapters.first.closed, true);
++      expect(
++        fixture.requests.where((r) => r.path == '/system/status').length,
++        2,
++      );
++      connection.dispose();
++    },
++  );
++
++  testWidgets(
++    'continuous failures back off and automatically recover without commands',
++    (tester) async {
++      final fixture = PlayerFixture()..available = false;
++      final connection = fixture.connection();
++      unawaited(connection.reconnect());
++      await flush(tester);
++      expect(connection.state, PlayerConnectionState.offline);
++      expect(fixture.requests.length, 1);
++      await tester.pump(const Duration(seconds: 1));
++      await flush(tester);
++      expect(fixture.requests.length, 2);
++      await tester.pump(const Duration(seconds: 2));
++      await flush(tester);
++      expect(fixture.requests.length, 3);
++      await tester.pump(const Duration(seconds: 4));
++      await flush(tester);
++      expect(fixture.requests.length, 4);
++      fixture.available = true;
++      await tester.pump(const Duration(seconds: 8));
++      await flush(tester);
++      expect(connection.online, true);
++      expect(fixture.requests.where((r) => r.method != 'GET'), isEmpty);
++      expect(fixture.adapters.take(4).every((a) => a.closed), true);
++      connection.dispose();
++    },
++  );
++
++  testWidgets('heartbeat alone cannot mark a starting player ready', (
++    tester,
++  ) async {
++    final fixture = PlayerFixture()..ready = false;
++    final connection = fixture.connection();
++    unawaited(connection.reconnect());
++    await flush(tester);
++    expect(connection.online, false);
++    fixture.ready = true;
++    await tester.pump(const Duration(seconds: 1));
++    await flush(tester);
++    expect(connection.online, true);
++    connection.dispose();
++  });
++
++  testWidgets('fast player restart changes instance and reloads the session', (
++    tester,
++  ) async {
++    final fixture = PlayerFixture();
++    final connection = fixture.connection();
++    unawaited(connection.reconnect());
++    await flush(tester);
++    fixture.instance = 'second';
++    await tester.pump(const Duration(seconds: 5));
++    await flush(tester);
++    expect(connection.online, true);
++    expect(connection.revision, 2);
++    expect(fixture.requests.where((r) => r.path == '/system/status').length, 2);
++    expect(fixture.adapters.first.closed, true);
++    connection.dispose();
++  });
++
++  testWidgets(
++    'lost command response is sent once and never replayed after recovery',
++    (tester) async {
++      final fixture = PlayerFixture();
++      final connection = fixture.connection();
++      unawaited(connection.reconnect());
++      await flush(tester);
++      fixture.intercept = (request) async => throw DioException(
++        requestOptions: request,
++        type: DioExceptionType.receiveTimeout,
++      );
++      final command = connection.repository.pause(1);
++      final failed = expectLater(
++        command,
++        throwsA(
++          isA<ApiException>().having(
++            (e) => e.kind,
++            'kind',
++            ApiFailureKind.timeout,
++          ),
++        ),
++      );
++      await flush(tester);
++      await failed;
++      expect(connection.online, false);
++      fixture.intercept = null;
++      await tester.pump(const Duration(seconds: 1));
++      await flush(tester);
++      expect(connection.online, true);
++      expect(fixture.requests.where((r) => r.path == '/video/pause').length, 1);
++      connection.dispose();
++    },
++  );
++
++  testWidgets('business rejection retains error code and does not disconnect', (
++    tester,
++  ) async {
++    final fixture = PlayerFixture();
++    final connection = fixture.connection();
++    unawaited(connection.reconnect());
++    await flush(tester);
++    fixture.rejectCommands = true;
++    final failed = expectLater(
++      connection.repository.pause(1),
++      throwsA(
++        isA<ApiException>()
++            .having((e) => e.code, 'code', 'SYNC_FOLLOWER_CONTROLLED')
++            .having((e) => e.statusCode, 'status', 409),
++      ),
++    );
++    await flush(tester);
++    await failed;
++    expect(connection.online, true);
++    expect(connection.revision, 1);
++    connection.dispose();
++  });
++
++  testWidgets('paused app cancels probing and resumes with a fresh session', (
++    tester,
++  ) async {
++    final fixture = PlayerFixture();
++    final connection = fixture.connection();
++    unawaited(connection.reconnect());
++    await flush(tester);
++    connection.pause();
++    final count = fixture.requests.length;
++    await tester.pump(const Duration(seconds: 30));
++    await flush(tester);
++    expect(fixture.requests.length, count);
++    unawaited(connection.resume());
++    await flush(tester);
++    expect(connection.online, true);
++    expect(connection.revision, 2);
++    connection.dispose();
++  });
++
++  testWidgets('late previous probe cannot overwrite a new connected session', (
++    tester,
++  ) async {
++    final fixture = PlayerFixture();
++    final stale = Completer<ResponseBody>();
++    fixture.intercept = (_) => stale.future;
++    final connection = fixture.connection();
++    unawaited(connection.reconnect());
++    await flush(tester);
++    fixture.intercept = null;
++    unawaited(connection.reconnect());
++    await flush(tester);
++    expect(connection.online, true);
++    stale.complete(fixture.reply({'status': 'ok', 'instance_id': 'stale'}));
++    await flush(tester);
++    expect(connection.online, true);
++    expect(connection.revision, 1);
++    connection.dispose();
++  });
++
++  testWidgets(
++    'shell reconnect button reloads all control data with the same address',
++    (tester) async {
++      final fixture = PlayerFixture();
++      final connection = fixture.connection();
++      await tester.pumpWidget(
++        MaterialApp(
++          home: AppShell(
++            config: connection.config,
++            connection: connection,
++            onConfigChanged: (_) async {},
++          ),
++        ),
++      );
++      await flush(tester);
++      final before = fixture.requests
++          .where((r) => r.path == '/playlists')
++          .length;
++      expect(before, 2);
++      await tester.tap(find.text('重新连接'));
++      await flush(tester);
++      expect(connection.revision, 2);
++      expect(fixture.requests.where((r) => r.path == '/playlists').length, 4);
++      expect(fixture.requests.where((r) => r.path == '/layers').length, 2);
++      expect(
++        fixture.requests
++            .where((r) => r.path == '/peripherals/actions/get_config')
++            .length,
++        2,
++      );
++      await tester.tap(find.byTooltip('连接设置'));
++      await tester.pumpAndSettle();
++      await tester.ensureVisible(find.byKey(const Key('save-config-button')));
++      await tester.tap(find.byKey(const Key('save-config-button')));
++      await tester.pumpAndSettle();
++      await flush(tester);
++      expect(connection.revision, 3);
++      expect(fixture.requests.where((r) => r.path == '/layers').length, 3);
++      expect(tester.takeException(), isNull);
++      await tester.pumpWidget(const SizedBox());
++      await tester.pump();
++    },
++  );
++
++  testWidgets(
++    'control failure displays server rejection instead of swallowing it',
++    (tester) async {
++      late BuildContext context;
++      await tester.pumpWidget(
++        MaterialApp(
++          home: Builder(
++            builder: (value) {
++              context = value;
++              return const Scaffold();
++            },
++          ),
++        ),
++      );
++      showControlError(
++        context,
++        const ApiException(
++          '从机请在主设备控制',
++          code: 'SYNC_FOLLOWER_CONTROLLED',
++          kind: ApiFailureKind.response,
++        ),
++      );
++      await tester.pump();
++      expect(find.text('从机请在主设备控制'), findsOneWidget);
++      await tester.pump(const Duration(seconds: 2));
++      await tester.pumpWidget(const SizedBox());
++    },
++  );
++}

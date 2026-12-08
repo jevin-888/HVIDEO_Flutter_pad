@@ -1,0 +1,17 @@
+package: name='com.hvideo.padcontrol' versionCode='6' versionName='1.0.5' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+V2 Signer: certificate DN: C=US, O=Android, CN=Android Debug
+V2 Signer: certificate SHA-256 digest: 192687e171370f3abd2ac2e68010eee4ffd3791ea332c66799265658b2825364
+V2 Signer: certificate SHA-1 digest: 6cb5f682aee9b01c6211dccfe20280f7e33d39f6
+V2 Signer: certificate MD5 digest: 5ce03c28eded5b67ba3675e35c9c14ab
+
+Algorithm : SHA256
+Hash      : 0D5E663E71338E9727469D0CA3587EB2AA372676FF6D79733B3172C7E568C544
+Path      : D:\HVIDEO\Fultter_pad\release\HvideoPadControl-1.0.5-6.apk
+
+
+
+FullName      : D:\HVIDEO\Fultter_pad\release\HvideoPadControl-1.0.5-6.apk
+Length        : 53162323
+LastWriteTime : 2026/11/25 22:27:34
+
+

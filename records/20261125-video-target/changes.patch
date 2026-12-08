@@ -1,0 +1,273 @@
+--- lib/presentation/media_page.dart.before
++++ lib/presentation/media_page.dart
+@@ -37,7 +37,7 @@
+   UsbPlaybackMode _usbMode = UsbPlaybackMode.sequence;
+   int _videoLayerId = 1;
+   int _imageLayerId = 60;
+-  String? _playlistId;
++  List<LayerInfo> _videoLayers = const [];
+   bool _loading = true;
+   bool _mediaCommandBusy = false;
+   bool _statusRequestInFlight = false;
+@@ -90,23 +90,16 @@
+       _error = null;
+     });
+     try {
+-      final results = await Future.wait([
+-        widget.repository.getPlaylists(),
+-        widget.repository.getLayers(),
+-      ]);
+-      final playlists = results[0] as List<Playlist>;
+-      final layers = results[1] as List<LayerInfo>;
+-      final defaultPlaylist =
+-          playlists.where((item) => item.isDefault).firstOrNull ??
+-          playlists.firstOrNull;
+-      final videoLayer = layers
+-          .where((item) => item.type == 'video')
+-          .firstOrNull;
++      final layers = await widget.repository.getLayers();
++      if (!mounted) return;
++      _videoLayers = layers.where((item) => item.type == 'video').toList()
++        ..sort((a, b) => a.id.compareTo(b.id));
+       final imageLayer = layers
+           .where((item) => item.type == 'image')
+           .firstOrNull;
+-      _playlistId = defaultPlaylist?.id;
+-      _videoLayerId = defaultPlaylist?.targetLayerId ?? videoLayer?.id ?? 1;
++      if (!_videoLayers.any((item) => item.id == _videoLayerId)) {
++        _videoLayerId = _videoLayers.firstOrNull?.id ?? 1;
++      }
+       _imageLayerId = imageLayer?.id ?? 60;
+       await Future.wait([
+         _loadMediaInternal(),
+@@ -152,9 +145,10 @@
+   Future<void> _refreshStatus({bool silent = false}) async {
+     if (_statusRequestInFlight || (!widget.active && silent)) return;
+     _statusRequestInFlight = true;
++    final layerId = _videoLayerId;
+     try {
+-      var status = await widget.repository.getVideoStatus(_videoLayerId);
+-      if (!mounted) return;
++      var status = await widget.repository.getVideoStatus(layerId);
++      if (!mounted || layerId != _videoLayerId) return;
+       final previous = _statusNotifier.value;
+       if (!status.hasMuteState) {
+         status = status.copyWith(
+@@ -177,7 +171,24 @@
+       if (!silent) _showConnectionFailure(error);
+     } finally {
+       _statusRequestInFlight = false;
++      if (mounted && layerId != _videoLayerId) {
++        unawaited(_refreshStatus(silent: true));
++      }
+     }
++  }
++
++  void _selectVideoLayer(int layerId) {
++    if (layerId == _videoLayerId ||
++        _mediaCommandBusy ||
++        _busyControls.isNotEmpty) {
++      return;
++    }
++    setState(() {
++      _videoLayerId = layerId;
++      _selected = null;
++      _statusNotifier.value = const PlaybackStatus();
++    });
++    unawaited(_refreshStatus());
+   }
+ 
+   List<String> get _categories {
+@@ -245,7 +256,6 @@
+           item,
+           videoLayerId: _videoLayerId,
+           imageLayerId: _imageLayerId,
+-          playlistId: _playlistId,
+         );
+       }
+       completed = true;
+@@ -349,6 +359,30 @@
+                         onSelected: _selectKind,
+                       ),
+                     ),
++                    if (_videoLayers.length > 1 && _kind != MediaKind.image)
++                      SliverToBoxAdapter(
++                        child: Padding(
++                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
++                          child: Wrap(
++                            spacing: 8,
++                            runSpacing: 8,
++                            crossAxisAlignment: WrapCrossAlignment.center,
++                            children: [
++                              const Text('控制幕布：'),
++                              for (final layer in _videoLayers)
++                                ChoiceChip(
++                                  label: Text(layer.name),
++                                  selected: layer.id == _videoLayerId,
++                                  onSelected:
++                                      _mediaCommandBusy ||
++                                          _busyControls.isNotEmpty
++                                      ? null
++                                      : (_) => _selectVideoLayer(layer.id),
++                                ),
++                            ],
++                          ),
++                        ),
++                      ),
+                     if (_kind == MediaKind.usb)
+                       SliverToBoxAdapter(
+                         child: _UsbModes(
+--- lib/data/mobile_control_repository.dart.before
++++ lib/data/mobile_control_repository.dart
+@@ -70,7 +70,6 @@
+     MediaItem item, {
+     required int videoLayerId,
+     required int imageLayerId,
+-    String? playlistId,
+   }) async {
+     if (item.kind == MediaKind.image) {
+       await client.moduleAction(
+@@ -92,8 +91,6 @@
+         'path': item.path,
+         'loop': 2,
+         'playbackRate': 1.0,
+-        if (playlistId != null && playlistId.isNotEmpty)
+-          'playlistId': playlistId,
+       },
+     );
+   }
+--- pubspec.yaml.before
++++ pubspec.yaml
+@@ -1,7 +1,7 @@
+ name: padcontrol
+ description: HVIDEO Android tablet control client for the 8081 API.
+ publish_to: none
+-version: 1.0.6+7
++version: 1.0.7+8
+ 
+ environment:
+   sdk: "3.12.2"
+--- test/connection_recovery_test.dart.before
++++ test/connection_recovery_test.dart
+@@ -440,11 +440,11 @@
+       final before = fixture.requests
+           .where((r) => r.path == '/playlists')
+           .length;
+-      expect(before, 2);
++      expect(before, 1);
+       await tester.tap(find.text('重新连接'));
+       await flush(tester);
+       expect(connection.revision, 2);
+-      expect(fixture.requests.where((r) => r.path == '/playlists').length, 4);
++      expect(fixture.requests.where((r) => r.path == '/playlists').length, 2);
+       expect(fixture.requests.where((r) => r.path == '/layers').length, 2);
+       expect(
+         fixture.requests
+--- /dev/null
++++ test/media_target_test.dart
+@@ -0,0 +1,105 @@
++import 'dart:async';
++
++import 'package:flutter/material.dart';
++import 'package:flutter_test/flutter_test.dart';
++import 'package:padcontrol/core/app_config.dart';
++import 'package:padcontrol/data/mobile_control_repository.dart';
++import 'package:padcontrol/presentation/media_page.dart';
++
++import 'connection_recovery_test.dart' show PlayerFixture;
++
++void main() {
++  testWidgets(
++    'material controls selected layer independently of default playlist',
++    (tester) async {
++      final fixture = PlayerFixture();
++      final paths = {1: '/main.mp4', 2: '/secondary.mp4'};
++      final states = {1: 'playing', 2: 'playing'};
++      fixture.intercept = (request) async {
++        switch (request.path) {
++          case '/layers':
++            return fixture.reply([
++              {'id': 2, 'name': 'Screen 2', 'type': 'video'},
++              {'id': 1, 'name': 'Screen 1', 'type': 'video'},
++            ]);
++          case '/playlists':
++            return fixture.reply([
++              {'id': 'default', 'targetLayerId': 2, 'isDefault': true},
++            ]);
++          case '/materials':
++            return fixture.reply([
++              {'path': '/chosen.mp4', 'name': 'Chosen video', 'type': 'video'},
++            ]);
++          case '/video/status':
++            final layer = request.queryParameters['layerId'] as int;
++            return fixture.reply({
++              'path': paths[layer],
++              'state': states[layer],
++            });
++          case '/video/play':
++            final body = request.data as Map;
++            expect(body.containsKey('playlistId'), isFalse);
++            paths[body['layerId'] as int] = body['path'] as String;
++            return fixture.reply({});
++          case '/video/pause':
++            states[(request.data as Map)['layerId'] as int] = 'paused';
++            return fixture.reply({});
++          default:
++            return fixture.reply({'volume': 0.5});
++        }
++      };
++      final client = fixture.create();
++      await tester.pumpWidget(
++        MaterialApp(
++          home: Scaffold(
++            body: MediaPage(
++              repository: MobileControlRepository(
++                const AppConfig(serverIp: '127.0.0.1'),
++                client: client,
++              ),
++              active: true,
++            ),
++          ),
++        ),
++      );
++      await tester.pumpAndSettle();
++      expect(find.text('正在播放：main.mp4'), findsOneWidget);
++      await tester.tap(find.text('Chosen video'));
++      await tester.pumpAndSettle();
++      expect(paths, {1: '/chosen.mp4', 2: '/secondary.mp4'});
++      expect(find.text('正在播放：chosen.mp4'), findsOneWidget);
++
++      await tester.tap(find.text('Screen 2'));
++      await tester.pumpAndSettle();
++      expect(find.text('正在播放：secondary.mp4'), findsOneWidget);
++      await tester.tap(find.text('暂停'));
++      await tester.pumpAndSettle();
++      expect(states, {1: 'playing', 2: 'paused'});
++      await tester.tap(find.text('Chosen video'));
++      await tester.pumpAndSettle();
++      expect(paths, {1: '/chosen.mp4', 2: '/chosen.mp4'});
++      expect(find.text('正在播放：chosen.mp4'), findsOneWidget);
++
++      // A poll already sent for Screen 2 must not overwrite Screen 1's title.
++      final waiting = Completer<void>();
++      final serve = fixture.intercept!;
++      fixture.intercept = (request) async {
++        if (request.path == '/video/status' &&
++            request.queryParameters['layerId'] == 2) {
++          await waiting.future;
++          return fixture.reply({'path': '/stale.mp4', 'state': 'playing'});
++        }
++        return serve(request);
++      };
++      await tester.pump(const Duration(seconds: 3));
++      await tester.tap(find.text('Screen 1'));
++      await tester.pump();
++      waiting.complete();
++      await tester.pumpAndSettle();
++      expect(find.text('正在播放：chosen.mp4'), findsOneWidget);
++      expect(find.text('正在播放：stale.mp4'), findsNothing);
++      await tester.pumpWidget(const SizedBox());
++      client.close();
++    },
++  );
++}
